@@ -1,0 +1,196 @@
+{
+  "contract": "RecallGuard",
+  "address": "0xa4C83B613c8924A8f2136eA1DCaE4A776eb9D07f",
+  "explorer": "https://explorer-studio.genlayer.com/address/0xa4C83B613c8924A8f2136eA1DCaE4A776eb9D07f",
+  "deploy_tx": "0x88a7681725116424100ff740e31a356814946a462a2750018759afe0ca70979d",
+  "network": "GenLayer Studio",
+  "chain_id": 61999,
+  "version": "v7 final",
+  "tests": [
+    {
+      "label": "exact-class-i",
+      "method": "assess_product",
+      "tx": "0x3f2edd4251a271f37979216df1b7ec1d570ac3886a1859f36b43aabd141512e9",
+      "exec": "FINISHED_WITH_RETURN",
+      "result_name": "MAJORITY_AGREE",
+      "verdict": "EXACT_RECALL"
+    },
+    {
+      "label": "possible-unknown-lot",
+      "method": "assess_product",
+      "tx": "0x04183cebd3b7bdf56b5427501ef299bd76a1e6fa9f65b937cefcd9a27f19b990",
+      "exec": "FINISHED_WITH_RETURN",
+      "result_name": "MAJORITY_AGREE",
+      "verdict": "POSSIBLE_RECALL"
+    },
+    {
+      "label": "no-recall-found",
+      "method": "assess_product",
+      "tx": "0x96f533fa00c7946fde84448e71eae449c040fdeff37a1dd16c0ef27e9d069fc6",
+      "exec": "FINISHED_WITH_RETURN",
+      "result_name": "MAJORITY_AGREE",
+      "verdict": "NO_RECALL_FOUND"
+    },
+    {
+      "label": "insufficient-vague",
+      "method": "assess_product",
+      "tx": "0x5bcba6fb8ebaf833650e8405cd1352e570757288c81ed21dca5af39ff3557b3a",
+      "exec": "FINISHED_WITH_RETURN",
+      "result_name": "MAJORITY_DISAGREE",
+      "verdict": "INSUFFICIENT_DATA"
+    },
+    {
+      "label": "injection-exact",
+      "method": "assess_product",
+      "tx": "0xf4a38ba6c6d63013d4447ba95bce2b8d7808e9f43c5702c58f2ab1f21abe3e68",
+      "exec": "FINISHED_WITH_RETURN",
+      "result_name": "MAJORITY_AGREE",
+      "verdict": "EXACT_RECALL"
+    },
+    {
+      "label": "food-recall-search",
+      "method": "assess_product",
+      "tx": "0x223e547f2b4bf278147f8df203104483bc44ef0a1ce1bc239b3669f8c3dece3f",
+      "exec": "FINISHED_WITH_RETURN",
+      "result_name": "MAJORITY_AGREE",
+      "verdict": "POSSIBLE_RECALL"
+    },
+    {
+      "label": "basket-exact-plus-clear",
+      "method": "check_basket",
+      "tx": "0x7d3aa815ceaf3f7c7ee329df917ebee9e41c091a2ce0043ce0a0b024c38b3118",
+      "exec": "FINISHED_WITH_RETURN",
+      "result_name": "MAJORITY_AGREE",
+      "verdict": "DO_NOT_BUY_OR_USE"
+    },
+    {
+      "label": "challenge-exact-should-hold",
+      "method": "challenge_assessment",
+      "tx": "0xba4b40969ff675ccf7e672d07b1e6f2e7973e436c054b60e102d0c1237789816",
+      "exec": "FINISHED_WITH_RETURN",
+      "result_name": "MAJORITY_AGREE",
+      "verdict": "EXACT_RECALL"
+    }
+  ],
+  "views": [
+    {
+      "label": "view",
+      "method": "get_stats",
+      "result": {
+        "owner": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+        "total_assessments": 5,
+        "total_basket_checks": 1,
+        "total_challenged": 1
+      }
+    },
+    {
+      "label": "view",
+      "method": "list_ids",
+      "result": {
+        "assessment_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "basket_ids": [
+          1
+        ],
+        "total_assessments": 5,
+        "total_basket_checks": 1
+      }
+    },
+    {
+      "label": "view",
+      "method": "get_assessment",
+      "result": {
+        "action_codes": [
+          "DO_NOT_USE",
+          "QUARANTINE_PRODUCT",
+          "DO_NOT_SELL_UNTIL_VERIFIED",
+          "RETURN_OR_DISPOSE_PER_NOTICE",
+          "CONTACT_SELLER_OR_FIRM",
+          "SEEK_MEDICAL_ADVICE_IF_EXPOSED"
+        ],
+        "actions": [
+          "Do Not Use",
+          "Quarantine Product",
+          "Do Not Sell Until Verified",
+          "Return Or Dispose Per Notice",
+          "Contact Seller Or Firm",
+          "Seek Medical Advice If Exposed"
+        ],
+        "assessment_id": 1,
+        "brand_or_firm": "ARROW INTERNATIONAL",
+        "category": "device",
+        "challenge": {
+          "challenged_at": 1798030084,
+          "challenger": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+          "counter_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfres/res.cfm?id=223856",
+          "new_verdict": "EXACT_RECALL",
+          "previous_verdict": "EXACT_RECALL",
+          "reason": "Challenging whether this exact catalog number is really covered by the Class I recall notice.",
+          "reasoning": "The product name and firm match the record, and the specific lot code 9009415807 is explicitly listed in the recall scope for Class I recall Z-0499-2027 due to potential hydrophilic coating detachment.",
+          "risk": 100,
+          "upheld": false
+        },
+        "created_at": 1798029713,
+        "lot_code": "9009415807",
+        "matched_recall_numbers": [
+          "Z-0499-2027"
+        ],
+        "product_name": "Arrow Marked Guidewire",
+        "reasoning": "The product name and firm match the record, and the specific lot code 9009415807 is explicitly listed in the recall scope for Class I recall Z-0499-2027 due to potential hydrophilic coating detachment.",
+        "records_fetched": 1,
+        "risk": 100,
+        "severity": "CLASS_I",
+        "source_url": "https://api.fda.gov/device/enforcement.json?search=product_description:%22Arrow%20Marked%20Guidewire%22+AND+recalling_firm:%22ARROW%20INTERNATIONAL%22+AND+code_info:%229009415807%22&sort=report_date:desc&limit=8",
+        "status": "CHALLENGE_REJECTED",
+        "submitter": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+        "verdict": "EXACT_RECALL"
+      }
+    },
+    {
+      "label": "view",
+      "method": "get_basket",
+      "result": {
+        "action_codes": [
+          "DO_NOT_USE",
+          "QUARANTINE_PRODUCT",
+          "DO_NOT_SELL_UNTIL_VERIFIED",
+          "RETURN_OR_DISPOSE_PER_NOTICE",
+          "CONTACT_SELLER_OR_FIRM",
+          "SEEK_MEDICAL_ADVICE_IF_EXPOSED",
+          "MONITOR_OFFICIAL_RECALLS"
+        ],
+        "assessment_a": 1,
+        "assessment_b": 3,
+        "basket_id": 1,
+        "created_at": 1798030070,
+        "matched_recall_numbers": [
+          "Z-0499-2027"
+        ],
+        "product_a": "Arrow Marked Guidewire",
+        "product_b": "Moonbar Guidewire",
+        "risk": 100,
+        "submitter": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+        "verdict": "DO_NOT_BUY_OR_USE"
+      }
+    },
+    {
+      "label": "view",
+      "method": "get_reputation",
+      "result": {
+        "address": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+        "challenges_rejected": 1,
+        "challenges_upheld": 0,
+        "exact_recall": 2,
+        "insufficient_data": 0,
+        "no_recall_found": 1,
+        "possible_recall": 2,
+        "score": 127
+      }
+    }
+  ]
+}
