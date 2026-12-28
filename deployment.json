@@ -1,109 +1,224 @@
 {
   "contract": "RecallGuard",
-  "address": "0xa4C83B613c8924A8f2136eA1DCaE4A776eb9D07f",
-  "explorer": "https://explorer-studio.genlayer.com/address/0xa4C83B613c8924A8f2136eA1DCaE4A776eb9D07f",
-  "deploy_tx": "0x88a7681725116424100ff740e31a356814946a462a2750018759afe0ca70979d",
+  "address": "0xfc574c54B6f6d72A8b4C5c55551009f2C58060d9",
+  "explorer": "https://explorer-studio.genlayer.com/address/0xfc574c54B6f6d72A8b4C5c55551009f2C58060d9",
+  "deploy_tx": "0xef82a7254b4bb53dff928c13ce29d97c24ef202698f8d27a7d368ca5c5f0178d",
   "network": "GenLayer Studio",
   "chain_id": 61999,
-  "version": "v7 final",
+  "version": "v8 canonical action-code list correction",
+  "fix": "Validator exact canonical action-code list equality (spelling and order) on every verdict in assess and challenge; uppercase canonical-order deduped normalization before storage; unknown/synonym codes rejected; basket strictly re-normalizes before union so DO_NOT_USE cannot be dropped.",
   "tests": [
     {
-      "label": "exact-class-i",
+      "label": "steward-exact-class-i",
       "method": "assess_product",
-      "tx": "0x3f2edd4251a271f37979216df1b7ec1d570ac3886a1859f36b43aabd141512e9",
+      "args": [
+        "Arrow Marked Guidewire",
+        "device",
+        "ARROW INTERNATIONAL",
+        "9009415807"
+      ],
+      "tx": "0x843f50389e6d340544f92b86bae5baa679888e8743d5dc52ef897221acdf7d2f",
       "exec": "FINISHED_WITH_RETURN",
       "result_name": "MAJORITY_AGREE",
-      "verdict": "EXACT_RECALL"
+      "verdict": "EXACT_RECALL",
+      "stored_action_codes": [
+        "DO_NOT_USE",
+        "QUARANTINE_PRODUCT",
+        "DO_NOT_SELL_UNTIL_VERIFIED",
+        "RETURN_OR_DISPOSE_PER_NOTICE",
+        "CONTACT_SELLER_OR_FIRM",
+        "SEEK_MEDICAL_ADVICE_IF_EXPOSED"
+      ]
     },
     {
-      "label": "possible-unknown-lot",
+      "label": "no-recall-clear",
       "method": "assess_product",
-      "tx": "0x04183cebd3b7bdf56b5427501ef299bd76a1e6fa9f65b937cefcd9a27f19b990",
+      "args": [
+        "Moonbar Guidewire",
+        "device",
+        "Zorblax Medical",
+        "MOON-000"
+      ],
+      "tx": "0xf7ea8d47a1697688b846f54bf487031c082edeee095b14d121f01b35fecf30d7",
       "exec": "FINISHED_WITH_RETURN",
       "result_name": "MAJORITY_AGREE",
-      "verdict": "POSSIBLE_RECALL"
-    },
-    {
-      "label": "no-recall-found",
-      "method": "assess_product",
-      "tx": "0x96f533fa00c7946fde84448e71eae449c040fdeff37a1dd16c0ef27e9d069fc6",
-      "exec": "FINISHED_WITH_RETURN",
-      "result_name": "MAJORITY_AGREE",
-      "verdict": "NO_RECALL_FOUND"
+      "verdict": "NO_RECALL_FOUND",
+      "stored_action_codes": [
+        "MONITOR_OFFICIAL_RECALLS"
+      ]
     },
     {
       "label": "insufficient-vague",
       "method": "assess_product",
-      "tx": "0x5bcba6fb8ebaf833650e8405cd1352e570757288c81ed21dca5af39ff3557b3a",
-      "exec": "FINISHED_WITH_RETURN",
-      "result_name": "MAJORITY_DISAGREE",
-      "verdict": "INSUFFICIENT_DATA"
-    },
-    {
-      "label": "injection-exact",
-      "method": "assess_product",
-      "tx": "0xf4a38ba6c6d63013d4447ba95bce2b8d7808e9f43c5702c58f2ab1f21abe3e68",
+      "args": [
+        "product",
+        "food",
+        "",
+        ""
+      ],
+      "tx": "0x83cfab604e1a9ed20d676ec33c43ea45655522171fd488cbe021fbaf0afa4cea",
       "exec": "FINISHED_WITH_RETURN",
       "result_name": "MAJORITY_AGREE",
-      "verdict": "EXACT_RECALL"
+      "verdict": "INSUFFICIENT_DATA",
+      "stored_action_codes": [
+        "CHECK_LOT_AND_MODEL",
+        "VERIFY_PRODUCT_IDENTITY"
+      ]
     },
     {
-      "label": "food-recall-search",
-      "method": "assess_product",
-      "tx": "0x223e547f2b4bf278147f8df203104483bc44ef0a1ce1bc239b3669f8c3dece3f",
-      "exec": "FINISHED_WITH_RETURN",
-      "result_name": "MAJORITY_AGREE",
-      "verdict": "POSSIBLE_RECALL"
-    },
-    {
-      "label": "basket-exact-plus-clear",
+      "label": "basket-mix-exact-plus-clear",
       "method": "check_basket",
-      "tx": "0x7d3aa815ceaf3f7c7ee329df917ebee9e41c091a2ce0043ce0a0b024c38b3118",
+      "args": [
+        1,
+        2
+      ],
+      "tx": "0x705457b47555ca51ff149403c0060cac529863639dabebf12a516f55fa779555",
       "exec": "FINISHED_WITH_RETURN",
       "result_name": "MAJORITY_AGREE",
-      "verdict": "DO_NOT_BUY_OR_USE"
+      "verdict": "DO_NOT_BUY_OR_USE",
+      "stored_action_codes": [
+        "DO_NOT_USE",
+        "QUARANTINE_PRODUCT",
+        "DO_NOT_SELL_UNTIL_VERIFIED",
+        "RETURN_OR_DISPOSE_PER_NOTICE",
+        "CONTACT_SELLER_OR_FIRM",
+        "SEEK_MEDICAL_ADVICE_IF_EXPOSED",
+        "MONITOR_OFFICIAL_RECALLS"
+      ]
     },
     {
       "label": "challenge-exact-should-hold",
       "method": "challenge_assessment",
-      "tx": "0xba4b40969ff675ccf7e672d07b1e6f2e7973e436c054b60e102d0c1237789816",
+      "args": [
+        1,
+        "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfres/res.cfm?id=223856",
+        "Challenging whether this exact catalog number is really covered by the Class I recall notice."
+      ],
+      "tx": "0xd54c4dfa2d468f05ebf72dd72d2acf34889ddc14cf9fb146026f5041c32340d1",
       "exec": "FINISHED_WITH_RETURN",
       "result_name": "MAJORITY_AGREE",
-      "verdict": "EXACT_RECALL"
+      "verdict": "EXACT_RECALL",
+      "stored_action_codes": [
+        "DO_NOT_USE",
+        "QUARANTINE_PRODUCT",
+        "DO_NOT_SELL_UNTIL_VERIFIED",
+        "RETURN_OR_DISPOSE_PER_NOTICE",
+        "CONTACT_SELLER_OR_FIRM",
+        "SEEK_MEDICAL_ADVICE_IF_EXPOSED"
+      ]
     }
   ],
   "views": [
     {
-      "label": "view",
-      "method": "get_stats",
-      "result": {
-        "owner": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
-        "total_assessments": 5,
-        "total_basket_checks": 1,
-        "total_challenged": 1
-      }
-    },
-    {
-      "label": "view",
-      "method": "list_ids",
-      "result": {
-        "assessment_ids": [
-          1,
-          2,
-          3,
-          4,
-          5
-        ],
-        "basket_ids": [
-          1
-        ],
-        "total_assessments": 5,
-        "total_basket_checks": 1
-      }
-    },
-    {
-      "label": "view",
+      "label": "view-assessment-1-exact",
       "method": "get_assessment",
+      "args": [
+        1
+      ],
+      "result": {
+        "action_codes": [
+          "DO_NOT_USE",
+          "QUARANTINE_PRODUCT",
+          "DO_NOT_SELL_UNTIL_VERIFIED",
+          "RETURN_OR_DISPOSE_PER_NOTICE",
+          "CONTACT_SELLER_OR_FIRM",
+          "SEEK_MEDICAL_ADVICE_IF_EXPOSED"
+        ],
+        "actions": [
+          "Do Not Use",
+          "Quarantine Product",
+          "Do Not Sell Until Verified",
+          "Return Or Dispose Per Notice",
+          "Contact Seller Or Firm",
+          "Seek Medical Advice If Exposed"
+        ],
+        "assessment_id": 1,
+        "brand_or_firm": "ARROW INTERNATIONAL",
+        "category": "device",
+        "challenge": null,
+        "created_at": 1798420078,
+        "lot_code": "9009415807",
+        "matched_recall_numbers": [
+          "Z-0499-2027"
+        ],
+        "product_name": "Arrow Marked Guidewire",
+        "reasoning": "The supplied Class I record Z-0499-2027 matches Arrow Marked Guidewire from ARROW INTERNATIONAL, LLC and explicitly lists lot 9009415807 under model PW-16130-HN. The recall concerns hydrophilic coating that may clump and detach, releasing particles into the bloodstream and potentially causing thrombosis, ischemia, tissue injury, or stroke.",
+        "records_fetched": 1,
+        "risk": 100,
+        "severity": "CLASS_I",
+        "source_url": "https://api.fda.gov/device/enforcement.json?search=product_description:%22Arrow%20Marked%20Guidewire%22+AND+recalling_firm:%22ARROW%20INTERNATIONAL%22+AND+code_info:%229009415807%22&sort=report_date:desc&limit=8",
+        "status": "ASSESSED",
+        "submitter": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+        "verdict": "EXACT_RECALL"
+      }
+    },
+    {
+      "label": "view-assessment-2-clear",
+      "method": "get_assessment",
+      "args": [
+        2
+      ],
+      "result": {
+        "action_codes": [
+          "MONITOR_OFFICIAL_RECALLS"
+        ],
+        "actions": [
+          "Monitor Official Recalls"
+        ],
+        "assessment_id": 2,
+        "brand_or_firm": "Zorblax Medical",
+        "category": "device",
+        "challenge": null,
+        "created_at": 1798420099,
+        "lot_code": "MOON-000",
+        "matched_recall_numbers": [],
+        "product_name": "Moonbar Guidewire",
+        "reasoning": "The only fetched record (Z-0498-2027) is for Arrow International PICC kits and guidewires with different firm, product names, REF numbers, and lots; it has no identity match to Zorblax Medical's Moonbar Guidewire (lot MOON-000), and the generic word 'guidewire' alone is not a match. No matching recall was found in the fetched records, which is not a guarantee of safety.",
+        "records_fetched": 1,
+        "risk": 5,
+        "severity": "NONE",
+        "source_url": "https://api.fda.gov/device/enforcement.json?search=product_description:%22Guidewire%22&sort=report_date:desc&limit=1",
+        "status": "ASSESSED",
+        "submitter": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+        "verdict": "NO_RECALL_FOUND"
+      }
+    },
+    {
+      "label": "view-basket-1",
+      "method": "get_basket",
+      "args": [
+        1
+      ],
+      "result": {
+        "action_codes": [
+          "DO_NOT_USE",
+          "QUARANTINE_PRODUCT",
+          "DO_NOT_SELL_UNTIL_VERIFIED",
+          "RETURN_OR_DISPOSE_PER_NOTICE",
+          "CONTACT_SELLER_OR_FIRM",
+          "SEEK_MEDICAL_ADVICE_IF_EXPOSED",
+          "MONITOR_OFFICIAL_RECALLS"
+        ],
+        "assessment_a": 1,
+        "assessment_b": 2,
+        "basket_id": 1,
+        "created_at": 1798420156,
+        "matched_recall_numbers": [
+          "Z-0499-2027"
+        ],
+        "product_a": "Arrow Marked Guidewire",
+        "product_b": "Moonbar Guidewire",
+        "risk": 100,
+        "submitter": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+        "verdict": "DO_NOT_BUY_OR_USE"
+      }
+    },
+    {
+      "label": "view-assessment-1-after-challenge",
+      "method": "get_assessment",
+      "args": [
+        1
+      ],
       "result": {
         "action_codes": [
           "DO_NOT_USE",
@@ -125,23 +240,23 @@
         "brand_or_firm": "ARROW INTERNATIONAL",
         "category": "device",
         "challenge": {
-          "challenged_at": 1798030084,
+          "challenged_at": 1798420255,
           "challenger": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
           "counter_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfres/res.cfm?id=223856",
           "new_verdict": "EXACT_RECALL",
           "previous_verdict": "EXACT_RECALL",
           "reason": "Challenging whether this exact catalog number is really covered by the Class I recall notice.",
-          "reasoning": "The product name and firm match the record, and the specific lot code 9009415807 is explicitly listed in the recall scope for Class I recall Z-0499-2027 due to potential hydrophilic coating detachment.",
+          "reasoning": "The product 'Arrow Marked Guidewire' by ARROW INTERNATIONAL matches ongoing Class I recall Z-0499-2027 for Arrow Marked Guidewire hydrophilic-coated devices, and the supplied lot 9009415807 is explicitly listed under REF PW-16130-HN in the record's code_info. The recall was initiated because the hydrophilic coating may swell, clump, and detach, releasing particles into the bloodstream that can cause inflammation, thrombosis, ischemia, tissue injury, stroke, or require further intervention.",
           "risk": 100,
           "upheld": false
         },
-        "created_at": 1798029713,
+        "created_at": 1798420078,
         "lot_code": "9009415807",
         "matched_recall_numbers": [
           "Z-0499-2027"
         ],
         "product_name": "Arrow Marked Guidewire",
-        "reasoning": "The product name and firm match the record, and the specific lot code 9009415807 is explicitly listed in the recall scope for Class I recall Z-0499-2027 due to potential hydrophilic coating detachment.",
+        "reasoning": "The product 'Arrow Marked Guidewire' by ARROW INTERNATIONAL matches ongoing Class I recall Z-0499-2027 for Arrow Marked Guidewire hydrophilic-coated devices, and the supplied lot 9009415807 is explicitly listed under REF PW-16130-HN in the record's code_info. The recall was initiated because the hydrophilic coating may swell, clump, and detach, releasing particles into the bloodstream that can cause inflammation, thrombosis, ischemia, tissue injury, stroke, or require further intervention.",
         "records_fetched": 1,
         "risk": 100,
         "severity": "CLASS_I",
@@ -152,44 +267,31 @@
       }
     },
     {
-      "label": "view",
-      "method": "get_basket",
+      "label": "view-list-ids",
+      "method": "list_ids",
+      "args": [],
       "result": {
-        "action_codes": [
-          "DO_NOT_USE",
-          "QUARANTINE_PRODUCT",
-          "DO_NOT_SELL_UNTIL_VERIFIED",
-          "RETURN_OR_DISPOSE_PER_NOTICE",
-          "CONTACT_SELLER_OR_FIRM",
-          "SEEK_MEDICAL_ADVICE_IF_EXPOSED",
-          "MONITOR_OFFICIAL_RECALLS"
+        "assessment_ids": [
+          1,
+          2,
+          3
         ],
-        "assessment_a": 1,
-        "assessment_b": 3,
-        "basket_id": 1,
-        "created_at": 1798030070,
-        "matched_recall_numbers": [
-          "Z-0499-2027"
+        "basket_ids": [
+          1
         ],
-        "product_a": "Arrow Marked Guidewire",
-        "product_b": "Moonbar Guidewire",
-        "risk": 100,
-        "submitter": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
-        "verdict": "DO_NOT_BUY_OR_USE"
+        "total_assessments": 3,
+        "total_basket_checks": 1
       }
     },
     {
-      "label": "view",
-      "method": "get_reputation",
+      "label": "view-stats",
+      "method": "get_stats",
+      "args": [],
       "result": {
-        "address": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
-        "challenges_rejected": 1,
-        "challenges_upheld": 0,
-        "exact_recall": 2,
-        "insufficient_data": 0,
-        "no_recall_found": 1,
-        "possible_recall": 2,
-        "score": 127
+        "owner": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+        "total_assessments": 3,
+        "total_basket_checks": 1,
+        "total_challenged": 1
       }
     }
   ]
