@@ -32,12 +32,20 @@ Views: `get_assessment(id)`, `get_basket(id)`, `list_ids()`,
 ## Validator equivalence
 
 Validators independently fetch the same official records and must reproduce
-the exact verdict, severity class, matched recall-number set, and canonical
-action-code set, with risk within 25 points. Action codes are normalized
-deterministically from verdict and severity, so an exact Class I recall
-cannot be stored as monitor-only or with `DO_NOT_USE` omitted. Matched
-recall numbers must exist in the fetched records; invented numbers are
-rejected in code.
+the exact verdict, severity class, matched recall-number list, and canonical
+action-code list — exact spelling and order, on every verdict and on both
+the assess and challenge paths — with risk within 25 points. `DO_NOT_USE`
+and `do_not_use` are not equivalent in the validator check, so a
+non-canonical leader list disagrees and is never stored. Before storage,
+codes are normalized deterministically from verdict and severity to
+uppercase canonical order with duplicates removed; an unknown code or
+synonym is rejected, never stored or silently dropped. `check_basket`
+strictly re-normalizes stored codes before unioning them, so a legacy
+lowercase `do_not_use` becomes `DO_NOT_USE` and survives the basket, while
+an unknown stored code rejects the basket. An exact Class I recall cannot
+be stored as monitor-only or with `DO_NOT_USE` omitted. Matched recall
+numbers must exist in the fetched records; invented numbers are rejected
+in code.
 
 ## Anti prompt-injection
 
@@ -65,16 +73,33 @@ IP-literal hosts are rejected.
 
 ## Deployment
 
-Final v7 deployed on GenLayer Studio (chain 61999):
+Final v8 (canonical action-code list correction) deployed on GenLayer
+Studio (chain 61999):
 
-- Contract: `0xa4C83B613c8924A8f2136eA1DCaE4A776eb9D07f`
-- Explorer: https://explorer-studio.genlayer.com/address/0xa4C83B613c8924A8f2136eA1DCaE4A776eb9D07f
-- Deploy tx: `0x88a7681725116424100ff740e31a356814946a462a2750018759afe0ca70979d` — FINISHED_WITH_RETURN / MAJORITY_AGREE
+- Contract: `0xfc574c54B6f6d72A8b4C5c55551009f2C58060d9`
+- Explorer: https://explorer-studio.genlayer.com/address/0xfc574c54B6f6d72A8b4C5c55551009f2C58060d9
+- Deploy tx: `0xef82a7254b4bb53dff928c13ce29d97c24ef202698f8d27a7d368ca5c5f0178d` — FINISHED_WITH_RETURN / MAJORITY_AGREE
 
-Live tests on the final deployment (`test_results.json`): exact Class I
-recall, possible recall with unknown lot, no-recall-found, prompt-injection
-lot text that still stored EXACT_RECALL with the full Class I action set,
-food possible recall, basket DO_NOT_BUY_OR_USE, and a challenge that held
-EXACT_RECALL — 7 writes FINISHED_WITH_RETURN / MAJORITY_AGREE. A vague
-identity case returned INSUFFICIENT_DATA with MAJORITY_DISAGREE and was not
-stored. Views verified: stats, ids, assessment, basket, reputation.
+Live tests on the final deployment (`test_results.json`, summarized in
+`deployment.json`) — 5 writes, all FINISHED_WITH_RETURN / MAJORITY_AGREE:
+
+- Steward exact Class I recall (Arrow Marked Guidewire, lot 9009415807,
+  recall Z-0499-2027): EXACT_RECALL / CLASS_I, stored codes
+  `[DO_NOT_USE, QUARANTINE_PRODUCT, DO_NOT_SELL_UNTIL_VERIFIED,
+  RETURN_OR_DISPOSE_PER_NOTICE, CONTACT_SELLER_OR_FIRM,
+  SEEK_MEDICAL_ADVICE_IF_EXPOSED]`.
+  Tx `0x843f50389e6d340544f92b86bae5baa679888e8743d5dc52ef897221acdf7d2f`.
+- No-recall-found clear item: NO_RECALL_FOUND, `[MONITOR_OFFICIAL_RECALLS]`.
+  Tx `0xf7ea8d47a1697688b846f54bf487031c082edeee095b14d121f01b35fecf30d7`.
+- Insufficient vague identity: INSUFFICIENT_DATA, stored
+  `[CHECK_LOT_AND_MODEL, VERIFY_PRODUCT_IDENTITY]`.
+  Tx `0x83cfab604e1a9ed20d676ec33c43ea45655522171fd488cbe021fbaf0afa4cea`.
+- Basket mix (exact recall + clear): DO_NOT_BUY_OR_USE, union keeps
+  `DO_NOT_USE` and the full Class I set plus `MONITOR_OFFICIAL_RECALLS`.
+  Tx `0x705457b47555ca51ff149403c0060cac529863639dabebf12a516f55fa779555`.
+- Challenge on the exact recall held: EXACT_RECALL / CLASS_I with the same
+  canonical code list.
+  Tx `0xd54c4dfa2d468f05ebf72dd72d2acf34889ddc14cf9fb146026f5041c32340d1`.
+
+Stored records were reopened through `get_assessment` / `get_basket`
+views and the code lists verified exactly as above.
