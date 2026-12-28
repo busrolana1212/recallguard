@@ -21,11 +21,18 @@ Lifecycle:
      counter-source. A flipped verdict rewards the challenger.
 
 Validators independently fetch the same official records and must reproduce
-the exact verdict, severity class, matched recall-number set, and canonical
-action-code set, with risk within 25 points. In particular, an EXACT_RECALL
-result cannot be stored with weaker actions such as monitor-only: action
-codes are normalized deterministically from verdict and severity before the
-equivalence check.
+the exact verdict, severity class, matched recall-number list, and canonical
+action-code list (exact spelling and order; DO_NOT_USE and do_not_use are
+not equivalent in the validator check), with risk within 25 points, on
+every verdict and on both the assess and challenge paths. Before storage,
+action codes are normalized deterministically from verdict and severity to
+uppercase canonical order with duplicates removed; an unknown code or
+synonym is rejected, never stored or silently dropped. check_basket
+re-normalizes stored codes the same strict way before unioning them, so a
+legacy lowercase do_not_use becomes DO_NOT_USE instead of being dropped,
+and an unknown stored code rejects the basket. In particular, an
+EXACT_RECALL result cannot be stored with weaker actions such as
+monitor-only or without DO_NOT_USE.
 
 Anti prompt-injection: product names, brands, lot codes, fetched records,
 and counter-source text reach the model only as escaped JSON data. Embedded
@@ -106,7 +113,7 @@ Rules:
 - EXACT_RECALL CLASS_II or CLASS_III: [DO_NOT_USE, QUARANTINE_PRODUCT, DO_NOT_SELL_UNTIL_VERIFIED, RETURN_OR_DISPOSE_PER_NOTICE, CONTACT_SELLER_OR_FIRM].
 - POSSIBLE_RECALL: [DO_NOT_SELL_UNTIL_VERIFIED, CHECK_LOT_AND_MODEL, CONTACT_SELLER_OR_FIRM].
 - NO_RECALL_FOUND: [MONITOR_OFFICIAL_RECALLS].
-- INSUFFICIENT_DATA: [VERIFY_PRODUCT_IDENTITY, CHECK_LOT_AND_MODEL].
+- INSUFFICIENT_DATA: [CHECK_LOT_AND_MODEL, VERIFY_PRODUCT_IDENTITY].
 The free-text actions must explain exactly these codes, with no extra or missing action.
 
 Reply with JSON only, no other text:
@@ -229,20 +236,43 @@ def _clean_list(value, cap: int = 6) -> list:
     return out
 
 
-def _clean_action_codes(value, verdict: str) -> list:
+def _normalize_action_codes(value, error: str = "[LLM] bad action code") -> list:
+    """Strict canonical form: uppercase, ACTION_CODES order, deduped.
+
+    A lowercase spelling of a canonical code (do_not_use) normalizes to
+    DO_NOT_USE. Anything else -- an unknown code, a synonym such as
+    DO_NOT_CONSUME, a non-string, or a non-list -- raises, so it can
+    neither be stored nor silently dropped by a later basket union.
+    """
     if not isinstance(value, list):
-        raise gl.vm.UserError("[LLM] action_codes must be a list")
-    codes = []
+        raise gl.vm.UserError(error)
+    present = set()
     for item in value:
         if not isinstance(item, str) or item.strip().upper() not in ACTION_CODES:
-            raise gl.vm.UserError("[LLM] bad action code")
-        code = item.strip().upper()
-        if code not in codes:
-            codes.append(code)
-    codes = [c for c in ACTION_CODES if c in codes]
+            raise gl.vm.UserError(error)
+        present.add(item.strip().upper())
+    return [c for c in ACTION_CODES if c in present]
+
+
+def _clean_action_codes(value, verdict: str) -> list:
+    codes = _normalize_action_codes(value)
     if verdict in ("EXACT_RECALL", "POSSIBLE_RECALL") and not codes:
         raise gl.vm.UserError("[LLM] recall verdict requires action_codes")
     return codes
+
+
+def _require_canonical(result: dict) -> list:
+    """Gate every storage path: the exact canonical list for the verdict.
+
+    Raises unless action_codes already equals, spelling for spelling and
+    in canonical order, the deterministic list for verdict/severity.
+    """
+    expected = _canonical_actions(result["verdict"], result["severity"])
+    stored = result.get("action_codes")
+    if stored != expected or _normalize_action_codes(
+            stored, "[EXPECTED] action_codes are not canonical") != expected:
+        raise gl.vm.UserError("[EXPECTED] action_codes are not the canonical list")
+    return expected
 
 
 def _canonical_actions(verdict: str, severity: str) -> list:
@@ -260,14 +290,7 @@ def _canonical_actions(verdict: str, severity: str) -> list:
                 "CONTACT_SELLER_OR_FIRM"]
     if verdict == "NO_RECALL_FOUND":
         return ["MONITOR_OFFICIAL_RECALLS"]
-    return ["VERIFY_PRODUCT_IDENTITY", "CHECK_LOT_AND_MODEL"]
-
-
-def _action_set(value) -> list:
-    if not isinstance(value, list):
-        return []
-    present = {str(v).strip().upper() for v in value}
-    return [c for c in ACTION_CODES if c in present]
+    return ["CHECK_LOT_AND_MODEL", "VERIFY_PRODUCT_IDENTITY"]
 
 
 def _clean_recall_numbers(value, records: list) -> list:
@@ -282,12 +305,6 @@ def _clean_recall_numbers(value, records: list) -> list:
         if number not in out:
             out.append(number)
     return sorted(out)
-
-
-def _recall_set(value) -> list:
-    if not isinstance(value, list):
-        return []
-    return sorted({str(v).strip() for v in value if str(v).strip()})
 
 
 def _clean_risk(value) -> int:
@@ -318,7 +335,7 @@ def _assess(product: dict, counter_url: str) -> dict:
         return {"verdict": "INSUFFICIENT_DATA", "severity": "UNKNOWN", "risk": 90,
                 "matched_recall_numbers": [],
                 "action_codes": _canonical_actions("INSUFFICIENT_DATA", "UNKNOWN"),
-                "actions": ["Verify Product Identity", "Check Lot And Model"],
+                "actions": ["Check Lot And Model", "Verify Product Identity"],
                 "reason": "Product identity is too vague to compare with official recall records.",
                 "source_url": _openfda_url(product["category"], product["product_name"], "", ""),
                 "records_fetched": 0, "counter_fetched": False}
@@ -451,6 +468,7 @@ class RecallGuard(gl.contract.Contract):
                    "brand_or_firm": brand_or_firm.strip(),
                    "lot_code": lot_code.strip()}
         result = self._run_assess(product, "")
+        _require_canonical(result)
         assessment_id = self.next_assessment_id
         self.next_assessment_id = assessment_id + u256(1)
         record = {
@@ -488,8 +506,15 @@ class RecallGuard(gl.contract.Contract):
             verdict = "INSUFFICIENT_DATA"
         else:
             verdict = "NO_RECALL_FOUND"
-        present = set(a["action_codes"]) | set(b["action_codes"])
+        # Strictly re-normalize stored codes before union: a legacy
+        # lowercase do_not_use becomes DO_NOT_USE and survives; an unknown
+        # code or synonym rejects the basket instead of being dropped.
+        err = "[EXPECTED] stored action code is not canonical"
+        present = (set(_normalize_action_codes(a["action_codes"], err))
+                   | set(_normalize_action_codes(b["action_codes"], err)))
         action_codes = [c for c in ACTION_CODES if c in present]
+        if _normalize_action_codes(action_codes, err) != action_codes:
+            raise gl.vm.UserError(err)
         basket_id = self.next_basket_id
         self.next_basket_id = basket_id + u256(1)
         record = {
@@ -519,6 +544,7 @@ class RecallGuard(gl.contract.Contract):
                    ("product_name", "category", "brand_or_firm", "lot_code")}
         old_verdict = record["verdict"]
         result = self._run_assess(product, counter)
+        _require_canonical(result)
         flipped = result["verdict"] != old_verdict
         record["challenge"] = {
             "challenger": _caller(), "counter_url": counter, "reason": reason,
@@ -592,14 +618,27 @@ class RecallGuard(gl.contract.Contract):
                 return False
             if not isinstance(theirs, dict) or theirs.get("verdict") not in VERDICTS:
                 return False
-            # Exact agreement on every safety-bearing field. A leader cannot
-            # store a weaker action set, a different severity, or a recall
-            # number the validator did not reproduce from official records.
+            # Exact agreement on every safety-bearing field, including the
+            # action-code list spelling-for-spelling: DO_NOT_USE and
+            # do_not_use are NOT equivalent here, so a non-canonical leader
+            # list can never be stored and later dropped by check_basket.
+            # A leader cannot store a weaker action set, a different
+            # severity, or a recall number the validator did not reproduce.
+            risk = theirs.get("risk")
+            if not isinstance(risk, int) or isinstance(risk, bool):
+                return False
+            # Exact list equality on every verdict: same codes, same
+            # uppercase spelling, same canonical order, no duplicates,
+            # nothing missing, extra, unknown, or synonymous. A leader
+            # list of [do_not_use, ...] disagrees even when every other
+            # field matches, so it can never reach storage or a basket.
             return (theirs["verdict"] == mine["verdict"]
                     and theirs.get("severity") == mine["severity"]
-                    and _recall_set(theirs.get("matched_recall_numbers")) == mine["matched_recall_numbers"]
-                    and _action_set(theirs.get("action_codes")) == mine["action_codes"]
-                    and abs(int(theirs.get("risk", 50)) - mine["risk"]) <= 25)
+                    and theirs.get("matched_recall_numbers") == mine["matched_recall_numbers"]
+                    and theirs.get("action_codes") == mine["action_codes"]
+                    and theirs.get("action_codes") == _canonical_actions(
+                        theirs["verdict"], theirs.get("severity"))
+                    and abs(risk - mine["risk"]) <= 25)
 
         return gl.vm.run_nondet(leader, agree)
 
